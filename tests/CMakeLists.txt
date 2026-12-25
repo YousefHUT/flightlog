@@ -33,3 +33,12 @@ target_link_libraries(flightlog_tests PRIVATE flightlog_commands Catch2::Catch2W
 target_compile_definitions(flightlog_tests PRIVATE FLIGHTLOG_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 flightlog_enable_warnings(flightlog_tests)
 catch_discover_tests(flightlog_tests)
+
+# Grafik betiğinin testi: python3 varsa çalışır, matplotlib yoksa atlanır.
+# FindPython3 PATH'tekinden farklı bir sürüm seçebildiği için doğrudan python3 aranır.
+find_program(FLIGHTLOG_PYTHON python3)
+if(FLIGHTLOG_PYTHON)
+  add_test(NAME plot_script
+    COMMAND ${FLIGHTLOG_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/test_plot.py $<TARGET_FILE:flightlog_cli>)
+  set_tests_properties(plot_script PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+endif()

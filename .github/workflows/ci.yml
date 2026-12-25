@@ -28,8 +28,8 @@ jobs:
             sanitize: "ON"
     steps:
       - uses: actions/checkout@v7
-      - name: Ninja kur
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Bağımlılıkları kur
+        run: sudo apt-get update && sudo apt-get install -y ninja-build python3-matplotlib
       - name: Yapılandır
         run: cmake -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DFLIGHTLOG_SANITIZE=${{ matrix.sanitize }}
       - name: Derle
