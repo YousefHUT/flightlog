@@ -9,7 +9,9 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <random>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using flightlog::ByteCursor;
@@ -81,8 +83,9 @@ TEST_CASE("ByteCursor veri yetmeyince kalanı bildirir", "[byte_cursor]") {
 }
 
 TEST_CASE("FileByteSource dosyayı okur, açılamayanı bildirir", "[byte_source]") {
-    // Test için geçici dosya
-    const std::filesystem::path filePath = std::filesystem::temp_directory_path() / "flightlog_byte_source_test.dat";
+    // Test için geçici dosya; rastgele sayı, aynı anda çalışan testlerin çakışmasını önler
+    const std::filesystem::path filePath = std::filesystem::temp_directory_path() /
+                                           ("flightlog_byte_source_" + std::to_string(std::random_device{}()));
     std::ofstream(filePath, std::ios::binary) << "\x01\x02\x03";
     // Okunan baytlar
     std::vector<std::uint8_t> buffer(10);

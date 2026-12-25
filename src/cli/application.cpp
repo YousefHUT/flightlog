@@ -1,6 +1,7 @@
 #include "cli/application.hpp"
 
 #include "cli/command_line.hpp"
+#include "cli/export_command.hpp"
 #include "cli/info_command.hpp"
 #include "flightlog/dataflash_reader.hpp"
 
@@ -21,6 +22,7 @@ int runApplication(const std::vector<std::string>& arguments, CommandStreams str
     // Alt komutların kayıtlı olduğu komut satırı; sürüm CMake'ten gelir
     CommandLine commandLine(FLIGHTLOG_VERSION);
     commandLine.add(std::make_unique<InfoCommand>(openLogFile));
+    commandLine.add(std::make_unique<ExportCommand>(openLogFile));
     return commandLine.run(arguments, streams);
 }
 

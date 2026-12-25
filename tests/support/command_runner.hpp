@@ -7,6 +7,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -33,10 +34,11 @@ inline CommandResult runFlightlog(const std::vector<std::string>& arguments) {
 // Test bitince silinen geçici klasör.
 class TemporaryDirectory {
 public:
-    // name: diğer testlerle çakışmayan klasör adı
+    // name: klasörün hangi teste ait olduğunu gösteren ad. Sona eklenen rastgele sayı,
+    // aynı anda çalışan iki test sürecinin çakışmasını önler.
     explicit TemporaryDirectory(const std::string& name)
-        : path_(std::filesystem::temp_directory_path() / ("flightlog_" + name)) {
-        std::filesystem::remove_all(path_);
+        : path_(std::filesystem::temp_directory_path() /
+                ("flightlog_" + name + "_" + std::to_string(std::random_device{}()))) {
         std::filesystem::create_directories(path_);
     }
     ~TemporaryDirectory() { std::filesystem::remove_all(path_); }

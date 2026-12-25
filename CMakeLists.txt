@@ -34,6 +34,8 @@ add_library(flightlog_core STATIC
   src/dataflash/dataflash_reader.cpp
   src/dataflash/field_decoder.cpp
   src/dataflash/format_table.cpp
+  src/export/csv_exporter.cpp
+  src/export/value_formatter.cpp
 )
 target_include_directories(flightlog_core PUBLIC include PRIVATE src)
 flightlog_enable_warnings(flightlog_core)
@@ -42,6 +44,7 @@ flightlog_enable_warnings(flightlog_core)
 add_library(flightlog_commands STATIC
   src/cli/application.cpp
   src/cli/command_line.cpp
+  src/cli/export_command.cpp
   src/cli/info_command.cpp
   src/cli/log_session.cpp
 )
