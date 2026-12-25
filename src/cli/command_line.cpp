@@ -29,7 +29,13 @@ int CommandLine::run(const std::vector<std::string>& arguments, CommandStreams s
         if (command == nullptr) {
             throw UsageError("bilinmeyen komut: " + arguments.front());
         }
-        return command->run({arguments.begin() + 1, arguments.end()}, streams);
+        // Komutun çıkış kodu
+        const int exitCode = command->run({arguments.begin() + 1, arguments.end()}, streams);
+        streams.output.flush();
+        if (!streams.output) {
+            throw std::runtime_error("çıktı yazılamadı: standart çıktı");
+        }
+        return exitCode;
     } catch (const UsageError& usageError) {
         streams.error << "hata: " << usageError.what() << "\n\n";
         printUsage(streams.error);

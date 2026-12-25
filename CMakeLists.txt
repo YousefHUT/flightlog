@@ -28,6 +28,7 @@ endfunction()
 add_library(flightlog_core STATIC
   src/analysis/altitude_analyzer.cpp
   src/analysis/battery_analyzer.cpp
+  src/analysis/default_analyzers.cpp
   src/analysis/distance_analyzer.cpp
   src/analysis/duration_analyzer.cpp
   src/analysis/error_analyzer.cpp
@@ -64,6 +65,7 @@ add_library(flightlog_commands STATIC
   src/cli/export_command.cpp
   src/cli/info_command.cpp
   src/cli/log_session.cpp
+  src/cli/summary_command.cpp
 )
 target_include_directories(flightlog_commands PUBLIC src)
 target_link_libraries(flightlog_commands PUBLIC flightlog_core)

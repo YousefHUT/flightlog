@@ -95,9 +95,10 @@ int ExportCommand::run(const std::vector<std::string>& arguments, CommandStreams
         throw std::runtime_error("logda " + options.messageName +
                                  " mesajı yok; tipleri görmek için: flightlog info " + options.logPath);
     }
-    output.flush();
-    if (!output) {
-        throw std::runtime_error("çıktı yazılamadı: " + options.outputPath.value_or("standart çıktı"));
+    // Standart çıktıyı CommandLine denetler
+    outputFile.flush();
+    if (options.outputPath.has_value() && !outputFile) {
+        throw std::runtime_error("çıktı yazılamadı: " + *options.outputPath);
     }
     return kExitSuccess;
 }

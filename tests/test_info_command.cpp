@@ -102,3 +102,22 @@ TEST_CASE("--help ve --version bilgi verip başarıyla biter", "[cli]") {
     CHECK(version.exitCode == 0);
     CHECK(version.output == "flightlog 0.1.0\n");
 }
+
+TEST_CASE("Standart çıktıya yazılamazsa her komut hata verir", "[cli]") {
+    // Testin geçici klasörü
+    const TemporaryDirectory directory("output_failure");
+    // Örnek log
+    const std::string logPath = directory.write("log.bin", sampleLog());
+    // Denenen komutlar
+    const std::vector<std::vector<std::string>> commands = {{"info", logPath}, {"summary", logPath}, {"export", logPath, "BAT"}};
+    // arguments: denenen komutlardan biri
+    for (const std::vector<std::string>& arguments : commands) {
+        CAPTURE(arguments);
+        // Dolu disk gibi her yazmayı reddeden çıktı
+        std::ostringstream output;
+        output.setstate(std::ios::badbit);
+        std::ostringstream error;
+        CHECK(flightlog::cli::runApplication(arguments, {output, error}) == 1);
+        CHECK_THAT(error.str(), ContainsSubstring("çıktı yazılamadı"));
+    }
+}

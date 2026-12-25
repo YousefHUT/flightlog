@@ -24,6 +24,7 @@ add_executable(flightlog_tests
   test_message.cpp
   test_numeric_analyzers.cpp
   test_report_writers.cpp
+  test_summary_command.cpp
   test_text_encoding.cpp
 )
 # Testler iç başlıklara da erişir

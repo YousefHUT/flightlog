@@ -19,7 +19,7 @@ public:
     void add(std::unique_ptr<Command> command);
 
     // arguments'ı (program adı hariç) yorumlar, komutu çalıştırır ve çıkış kodunu döndürür.
-    // Komutlardan gelen tüm istisnalar burada yakalanır.
+    // Komutlardan gelen tüm istisnalar burada yakalanır, çıktının gerçekten yazıldığı burada denetlenir.
     int run(const std::vector<std::string>& arguments, CommandStreams streams);
 
 private:
