@@ -1,6 +1,7 @@
 #include "cli/info_command.hpp"
 
 #include "core/message_catalog.hpp"
+#include "core/text_encoding.hpp"
 
 #include <iomanip>
 #include <ostream>
@@ -37,8 +38,8 @@ void printCatalog(const MessageCatalog& catalog, std::ostream& output) {
            << "  Alanlar\n";
     // name: mesaj tipi; entry: o tipin sayımı
     for (const auto& [name, entry] : catalog.entries()) {
-        output << std::left << std::setw(kNameWidth) << name << std::right << std::setw(kCountWidth)
-               << entry.messageCount << "  " << joinNames(entry.fieldNames) << '\n';
+        output << std::left << std::setw(kNameWidth) << toPrintable(name) << std::right << std::setw(kCountWidth)
+               << entry.messageCount << "  " << toPrintable(joinNames(entry.fieldNames)) << '\n';
         totalCount += entry.messageCount;
     }
     output << "\nToplam: " << totalCount << " mesaj, " << catalog.entries().size() << " tip\n";

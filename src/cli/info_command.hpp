@@ -12,8 +12,11 @@ public:
     // openLog: logu açan fonksiyon
     explicit InfoCommand(LogReaderFactory openLog);
 
+    // Komut satırında yazılan adı döndürür.
     std::string name() const override;
+    // Yardımda gösterilen kullanım satırını döndürür.
     std::string usage() const override;
+    // Argümanları yorumlar ve komutu çalıştırır.
     int run(const std::vector<std::string>& arguments, CommandStreams streams) override;
 
 private:

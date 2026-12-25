@@ -29,9 +29,9 @@ TEST_CASE("info mesaj tiplerini adet ve alanlarıyla, ada göre sıralı listele
 TEST_CASE("info bozuk logda sonucu gösterir ve uyarır", "[cli][info]") {
     // Testin geçici klasörü
     const TemporaryDirectory directory("info_warns");
-    // Sonuna 4 çöp bayt eklenmiş log
+    // İlk FMT mesajından (89 bayt) sonra 4 çöp bayt eklenmiş log
     Bytes bytes = sampleLog();
-    bytes.insert(bytes.end(), {1, 2, 3, 4});
+    bytes.insert(bytes.begin() + 89, {1, 2, 3, 4});
     // Komutun sonucu
     const CommandResult result = runFlightlog({"info", directory.write("log.bin", bytes)});
 
@@ -120,4 +120,21 @@ TEST_CASE("Standart çıktıya yazılamazsa her komut hata verir", "[cli]") {
         CHECK(flightlog::cli::runApplication(arguments, {output, error}) == 1);
         CHECK_THAT(error.str(), ContainsSubstring("çıktı yazılamadı"));
     }
+}
+
+TEST_CASE("info mesaj adındaki terminal komutlarını etkisizleştirir", "[cli][info]") {
+    // Testin geçici klasörü
+    const TemporaryDirectory directory("info_escape");
+    // Adı ekranı temizleyen kaçış kodu olan mesaj tipi içeren log
+    const Bytes bytes = flightlog::testing::LogBuilder()
+                            .addFormat(150, "\x1b[2J", "B", "A\x07", 4)
+                            .addMessage(150, {1})
+                            .build();
+    // Komutun sonucu
+    const CommandResult result = runFlightlog({"info", directory.write("log.bin", bytes)});
+
+    CHECK(result.exitCode == 0);
+    CHECK(result.output.find('\x1b') == std::string::npos);
+    CHECK(result.output.find('\x07') == std::string::npos);
+    CHECK_THAT(result.output, ContainsSubstring("?[2J"));
 }
