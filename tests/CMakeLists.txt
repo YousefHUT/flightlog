@@ -14,6 +14,7 @@ include(Catch)
 add_executable(flightlog_tests
   test_byte_cursor.cpp
   test_field_decoder.cpp
+  test_format_table.cpp
   test_message.cpp
   test_text_encoding.cpp
 )
