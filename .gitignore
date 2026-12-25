@@ -1,6 +1,9 @@
 # Derleme çıktıları
 build*/
 
+# İndirilen simülatör
+sitl/
+
 # Python önbelleği ve sanal ortamlar
 __pycache__/
 .venv/

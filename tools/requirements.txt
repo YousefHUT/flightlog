@@ -1,0 +1,2 @@
+# Yalnızca tools/ altındaki betikler için; flightlog'un kendisi Python istemez
+pymavlink==2.4.50
