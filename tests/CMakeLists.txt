@@ -18,6 +18,7 @@ add_executable(flightlog_tests
   test_event_analyzers.cpp
   test_export_command.cpp
   test_field_decoder.cpp
+  test_flight_phase.cpp
   test_format_table.cpp
   test_golden.cpp
   test_info_command.cpp

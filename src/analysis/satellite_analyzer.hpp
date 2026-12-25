@@ -11,7 +11,9 @@ namespace flightlog {
 // 3B kilit varken görülen en düşük uydu sayısını tutar.
 class SatelliteAnalyzer : public Analyzer {
 public:
+    // Mesajı inceler; ilgisiz mesaj tiplerini yok sayar.
     void onMessage(const Message& message) override;
+    // Bulduğu değerleri rapora ekler.
     void contribute(SummaryReport& report) const override;
 
 private:

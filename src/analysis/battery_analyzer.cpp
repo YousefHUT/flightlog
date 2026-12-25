@@ -6,12 +6,12 @@
 namespace flightlog {
 
 void BatteryAnalyzer::onMessage(const Message& message) {
-    if (message.name() != "BAT" || !instanceFilter_.accepts(message)) {
+    if (message.name() != "BAT") {
         return;
     }
     // Ölçülen voltaj; sıfır, sensörün henüz okuma yapmadığını gösterir
     const std::optional<double> voltage = fields::number(message, fields::kVoltage);
-    if (voltage.has_value() && *voltage > 0.0) {
+    if (voltage.has_value() && *voltage > 0.0 && instanceFilter_.accepts(message)) {
         keepMinimum(minimumVoltage_, voltage);
     }
 }

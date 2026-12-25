@@ -15,6 +15,7 @@ using Aliases = std::array<std::string_view, 3>;
 inline constexpr Aliases kTime{"TimeUS"};                           // Açılıştan beri geçen süre (mikrosaniye)
 inline constexpr Aliases kInstance{"I", "Inst", "Instance"};        // Sensör numarası
 inline constexpr Aliases kArmState{"ArmState"};                     // 1 arm, 0 disarm
+inline constexpr Aliases kEventId{"Id"};                            // EV olayının numarası
 inline constexpr Aliases kRelativeAltitude{"RelHomeAlt"};           // Kalkış noktasına göre irtifa (m)
 inline constexpr Aliases kBarometerAltitude{"Alt"};                 // Barometre irtifası (m)
 inline constexpr Aliases kFixStatus{"Status"};                      // GPS kilit durumu

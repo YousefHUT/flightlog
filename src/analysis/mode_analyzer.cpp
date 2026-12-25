@@ -13,7 +13,8 @@ void ModeAnalyzer::onMessage(const Message& message) {
     // Geçilen modun numarası; MODE mesajı değilse boş
     const std::optional<double> modeNumber =
         message.name() == "MODE" ? fields::number(message, fields::kModeNumber) : std::nullopt;
-    if (modeNumber.has_value()) {
+    // ArduCopter her arm'da geçerli modu yeniden yazar; mod aynıysa bu bir değişim değildir
+    if (modeNumber.has_value() && (changes_.empty() || changes_.back().modeNumber != static_cast<int>(*modeNumber))) {
         changes_.push_back({fields::seconds(message), static_cast<int>(*modeNumber)});
     }
 }

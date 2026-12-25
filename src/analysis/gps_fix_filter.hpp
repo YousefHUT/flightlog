@@ -6,7 +6,7 @@
 
 namespace flightlog {
 
-// Yalnızca ilk GPS'in 3B kilitli mesajlarını kabul eden süzgeç.
+// Yalnızca, 3B kilide ilk ulaşan GPS'in kilitli mesajlarını kabul eden süzgeç.
 class GpsFixFilter {
 public:
     // message, seçilen GPS'ten gelen 3B kilitli bir GPS mesajıysa true döndürür.

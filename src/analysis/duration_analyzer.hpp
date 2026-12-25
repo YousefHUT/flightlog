@@ -1,22 +1,22 @@
 // Uçuş süresini hesaplar.
 #pragma once
 
+#include "analysis/flight_phase_tracker.hpp"
 #include "flightlog/analyzer.hpp"
-
-#include <optional>
 
 namespace flightlog {
 
-// ARM mesajlarından motorların arm edilmiş olduğu toplam süreyi bulur.
+// Motorların arm edilmiş olduğu toplam süreyi raporlar.
 class DurationAnalyzer : public Analyzer {
 public:
+    // Mesajı uçuş durumunu izleyen parçaya verir.
     void onMessage(const Message& message) override;
+
+    // Toplam uçuş süresini rapora ekler.
     void contribute(SummaryReport& report) const override;
 
 private:
-    std::optional<double> armedSince_;       // Sürmekte olan uçuşun başladığı an (s); disarm iken boş
-    std::optional<double> completedSeconds_;  // Biten uçuşların toplam süresi (s); hiç ARM mesajı yoksa boş
-    double lastSeconds_ = 0.0;               // Logda görülen en son an (s)
+    FlightPhaseTracker phaseTracker_;  // Uçuş aralıklarını bulan parça
 };
 
 }  // namespace flightlog

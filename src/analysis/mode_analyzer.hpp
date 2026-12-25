@@ -9,10 +9,12 @@
 
 namespace flightlog {
 
-// Her MODE mesajını zamanı ve mod adıyla raporlar.
+// Her mod değişimini zamanı ve mod adıyla raporlar.
 class ModeAnalyzer : public Analyzer {
 public:
+    // Mesajı inceler; ilgisiz mesaj tiplerini yok sayar.
     void onMessage(const Message& message) override;
+    // Bulduğu değerleri rapora ekler.
     void contribute(SummaryReport& report) const override;
 
 private:

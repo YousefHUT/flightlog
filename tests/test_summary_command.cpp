@@ -46,7 +46,9 @@ TEST_CASE("summary SITL uçuşunun bilinen değerlerini bulur", "[cli][summary]"
     // Karenin çevresi 200 m; köşe dönüşleri ve kalkış/iniş kayması payı eklenir
     CHECK(jsonNumber(result.output, "distance_m") > 200.0);
     CHECK(jsonNumber(result.output, "distance_m") < 330.0);
-    CHECK(jsonNumber(result.output, "flight_time_s") > 30.0);
+    // Logda ArmState=1 mesajı yok (ArduPilot'un varsayılanı); süre yine de bulunmalı. Arm 42,49 s, disarm 145,71 s
+    CHECK(jsonNumber(result.output, "flight_time_s") > 103.0);
+    CHECK(jsonNumber(result.output, "flight_time_s") < 103.5);
     CHECK(jsonNumber(result.output, "max_ground_speed_mps") > 1.0);
     CHECK(jsonNumber(result.output, "max_ground_speed_mps") < 20.0);
     CHECK(jsonNumber(result.output, "min_battery_v") > 9.0);

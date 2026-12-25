@@ -33,6 +33,8 @@ add_library(flightlog_core STATIC
   src/analysis/duration_analyzer.cpp
   src/analysis/error_analyzer.cpp
   src/analysis/field_aliases.cpp
+  src/analysis/flight_only_analyzer.cpp
+  src/analysis/flight_phase_tracker.cpp
   src/analysis/geo.cpp
   src/analysis/gps_fix_filter.cpp
   src/analysis/mode_analyzer.cpp

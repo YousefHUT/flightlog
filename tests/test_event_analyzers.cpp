@@ -76,6 +76,16 @@ TEST_CASE("Mod değişimleri zamanı ve adıyla sıralanır", "[analysis][mode]"
     CHECK(cellOf(report.tables[0], 1, 1) == ReportScalar{std::string("RTL")});
 }
 
+TEST_CASE("Aynı modun yinelenen kaydı değişim sayılmaz", "[analysis][mode]") {
+    // ArduCopter her arm'da geçerli modu yeniden yazar
+    const SummaryReport report = analyze<ModeAnalyzer>({makeMode(4, 4), makeMode(44, 4), makeMode(99, 6), makeMode(120, 4)});
+
+    REQUIRE(report.tables[0].rows.size() == 3);
+    CHECK(cellOf(report.tables[0], 0, 0) == ReportScalar{4.0});
+    CHECK(cellOf(report.tables[0], 1, 0) == ReportScalar{99.0});
+    CHECK(cellOf(report.tables[0], 2, 0) == ReportScalar{120.0});
+}
+
 TEST_CASE("Hatalar log sırasıyla listelenir", "[analysis][error]") {
     // Pil hatası ve düzelmesi
     const SummaryReport report =

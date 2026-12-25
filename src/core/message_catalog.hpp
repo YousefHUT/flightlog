@@ -19,6 +19,7 @@ struct CatalogEntry {
 // Gördüğü her mesajı tipine göre sayan tüketici.
 class MessageCatalog : public MessageConsumer {
 public:
+    // Mesajı inceler; ilgisiz mesaj tiplerini yok sayar.
     void onMessage(const Message& message) override;
 
     // Mesaj adına göre sıralı sayımları döndürür.

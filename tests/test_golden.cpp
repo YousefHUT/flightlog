@@ -88,7 +88,7 @@ TEST_CASE("Sağlam SITL logunda hiçbir bayt atlanmaz", "[golden]") {
     while (reader->next(message)) {
     }
 
-    CHECK(reader->statistics().messageCount == 36779);
+    CHECK(reader->statistics().messageCount == 27548);
     CHECK(reader->statistics().skippedBytes == 0);
     CHECK(reader->statistics().undecodedMessages == 0);
     CHECK_FALSE(reader->statistics().truncated);

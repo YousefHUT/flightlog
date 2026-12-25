@@ -7,7 +7,8 @@
 
 namespace flightlog {
 
-// İlk gördüğü sensöre kilitlenir ve diğerlerinin mesajlarını eler. Her mesaj tipi için ayrı nesne kullanılır.
+// Kendisine ilk sorulan sensöre kilitlenir ve diğerlerini eler. Yalnızca kullanılabilir ölçümler sorulmalıdır,
+// yoksa çalışmayan bir sensör seçilebilir. Her mesaj tipi için ayrı nesne kullanılır.
 class PrimaryInstanceFilter {
 public:
     // message seçilen sensörden geliyorsa ya da mesajda sensör numarası yoksa true döndürür.
