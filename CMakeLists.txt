@@ -26,6 +26,16 @@ endfunction()
 
 # Çözücü, analiz ve dışa aktarma kodunun tamamı: hem araç hem testler kullanır
 add_library(flightlog_core STATIC
+  src/analysis/altitude_analyzer.cpp
+  src/analysis/battery_analyzer.cpp
+  src/analysis/distance_analyzer.cpp
+  src/analysis/duration_analyzer.cpp
+  src/analysis/field_aliases.cpp
+  src/analysis/geo.cpp
+  src/analysis/gps_fix_filter.cpp
+  src/analysis/primary_instance_filter.cpp
+  src/analysis/satellite_analyzer.cpp
+  src/analysis/speed_analyzer.cpp
   src/core/byte_cursor.cpp
   src/core/byte_source.cpp
   src/core/message.cpp
