@@ -33,6 +33,24 @@ def make_mode_only_log():
     return format_message + b"\xa3\x95\x96" + struct.pack("<QBBB", 1000000, 4, 4, 1)
 
 
+def make_old_plane_log():
+    """2014 tarzı log döndürür: milisaniye zaman, santivolt CURR ve ayrı saatli GPS."""
+    # (tip numarası, ad, alan tipleri, alan adları, struct biçimi, mesaj değerleri)
+    definitions = [
+        (151, b"BARO", b"If", b"TimeMS,Alt", "<If", [(1000, 0.0), (2000, 25.0)]),
+        (152, b"CURR", b"Ih", b"TimeMS,Volt", "<Ih", [(1000, 1172), (2000, 1160)]),
+        (153, b"GPS", b"BILLfI", b"Status,TimeMS,Lat,Lng,Spd,T", "<BIiifI",
+         [(3, 8697800, -353630038, 1491655691, 1.0, 1000), (3, 8698800, -353620038, 1491655691, 5.0, 2000)]),
+    ]
+    log = b""
+    for type_id, name, type_codes, columns, layout, rows in definitions:
+        length = 3 + struct.calcsize(layout)
+        log += b"\xa3\x95\x80" + struct.pack("<BB4s16s64s", type_id, length, name, type_codes, columns)
+        for row in rows:
+            log += b"\xa3\x95" + bytes([type_id]) + struct.pack(layout, *row)
+    return log
+
+
 def run_plot(log_path, output_path):
     """Betiği çalıştırır ve sonucunu döndürür."""
     return subprocess.run(
@@ -79,6 +97,14 @@ class PlotTest(unittest.TestCase):
         self.assertIn("geçerli DataFlash mesajı bulunamadı", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.image_path.exists())
+
+    def test_old_log_fields_are_understood(self):
+        """2014 ve öncesinin alan adlarıyla dört panel de dolar."""
+        log_path = self.directory / "old.bin"
+        log_path.write_bytes(make_old_plane_log())
+        result = run_plot(log_path, self.image_path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("veri yok", result.stdout)
 
     def test_only_png_output_is_accepted(self):
         """PNG olmayan çıktı adı açık bir hatadır; log dosyasının üzerine de yazılmaz."""

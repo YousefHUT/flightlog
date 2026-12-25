@@ -108,8 +108,11 @@ Okuyucu log formatını bilir, gerisi bilmez. Bu yüzden yeni bir format yeni bi
 - **Bilinen rota:** test uçuşu 30 m'ye kalkıp 50 m kenarlı bir kare çizer; özet bu değerlerle denetlenir.
 - **Birim testleri:** 21 alan tipi, bozuk ve yarım loglar, rastgele veri. CI bunları GCC, Clang ve ASan + UBSan ile çalıştırır.
 
-Şimdiye kadar yalnızca simülatör loglarıyla denendi. Gerçek bir logda sorun görürsen
-[bildir](https://github.com/YousefHUT/flightlog/issues). Loglar kalkış konumunu içerir, paylaşmadan önce bunu düşün.
+- **Gerçek loglar:** internette herkese açık 7 log (Copter 3.5, 3.6 ve 4.5, 2014'ten bir Plane) elle denendi. Bütün
+  mesaj tiplerindeki 8,36 milyon hücre pymavlink ile birebir aynı çıktı. Bu loglar repoda değildir.
+
+Bir logda sorun görürsen [bildir](https://github.com/YousefHUT/flightlog/issues). Loglar kalkış konumunu içerir,
+paylaşmadan önce bunu düşün.
 
 ```bash
 ctest --test-dir build --output-on-failure
@@ -129,7 +132,7 @@ Küçük test logu [`tests/data/sitl_small.bin`](tests/data/sitl_small.bin) içi
 ## Sınırlar ve yol haritası
 
 flightlog şu an yalnızca DataFlash `.bin` okur. Copter, Plane ve Rover dışındaki araçlarda modlar numarayla gösterilir.
-Güncel ArduCopter (4.7) ile denendi; çok eski sürümlerin bazı alan adları farklı olabilir, o değerler `-` çıkar.
+Arm bilgisini loga yazmayan çok eski Plane sürümlerinde uçuş süresi `-` çıkar.
 
 - [ ] ULog (PX4) okuyucusu
 - [ ] MAVLink `.tlog` okuyucusu

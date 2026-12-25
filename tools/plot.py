@@ -82,11 +82,37 @@ def keep_first_sensor(rows):
     return [row for row in rows if row[instance_column] == rows[0][instance_column]]
 
 
+def row_seconds(row):
+    """Satırın araç açılışından beri geçen zamanını saniye olarak döndürür; zaman alanı yoksa None verir.
+
+    2014 ve öncesinde zaman milisaniyedir. O dönemin GPS mesajında TimeMS, GPS haftasının saatidir; aracın saati T'dedir.
+    """
+    if "TimeUS" in row:
+        return int(row["TimeUS"]) / 1e6
+    # Milisaniye zamanın sütunu
+    column = "T" if "T" in row and "Lat" in row else "TimeMS"
+    return int(row[column]) / 1e3 if column in row else None
+
+
+def read_voltages(program, log_path):
+    """Batarya mesajlarını, Volt alanı volt cinsinden olacak biçimde döndürür; eski sürümlerin CURR mesajını da tanır."""
+    rows = read_messages(program, log_path, "BAT", ["Volt"])
+    if rows:
+        return rows
+    rows = read_messages(program, log_path, "CURR", ["Volt"])
+    # Sayı olarak ölçümler
+    values = [float(row["Volt"]) for row in rows]
+    # Çok eski sürümler voltajı tam sayı santivolt yazar: ondalık bölüm yoktur ve değerler yüzlerle ifade edilir
+    if values and all(value.is_integer() for value in values) and max(values) > 100:
+        return [{**row, "Volt": str(float(row["Volt"]) / 100)} for row in rows]
+    return rows
+
+
 def time_series(rows, column):
     """Satırlardan (saniye listesi, değer listesi) çıkarır; sayı olmayan değerleri atlar."""
     # (saniye, değer) çiftleri
-    points = [(int(row["TimeUS"]) / 1e6, float(row[column])) for row in rows]
-    points = [(seconds, value) for seconds, value in points if math.isfinite(value)]
+    points = [(row_seconds(row), float(row[column])) for row in rows]
+    points = [(seconds, value) for seconds, value in points if seconds is not None and math.isfinite(value)]
     return [seconds for seconds, _ in points], [value for _, value in points]
 
 
@@ -188,16 +214,16 @@ def draw_flight(program, log_path, output_path):
     altitude_rows = []
     if altitude_source:
         altitude_rows = keep_first_sensor(
-            read_messages(program, log_path, altitude_source, ["TimeUS", altitude_column])
+            read_messages(program, log_path, altitude_source, [altitude_column])
         )
     # 3B kilitli GPS mesajları. Süzme, sensör seçiminden önce gelir: çalışmayan GPS seçilmesin
     gps_rows = keep_first_sensor([
-        row for row in read_messages(program, log_path, "GPS", ["TimeUS", "Status", "Lat", "Lng", "Spd"])
+        row for row in read_messages(program, log_path, "GPS", ["Status", "Lat", "Lng", "Spd"])
         if int(row["Status"]) >= MINIMUM_FIX_STATUS
     ])
     # Sıfırdan büyük voltaj ölçümleri
     battery_rows = keep_first_sensor([
-        row for row in read_messages(program, log_path, "BAT", ["TimeUS", "Volt"]) if float(row["Volt"]) > 0
+        row for row in read_voltages(program, log_path) if float(row["Volt"]) > 0
     ])
 
     # Görüntünün tamamı ve 2x2 panelleri

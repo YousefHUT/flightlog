@@ -90,7 +90,7 @@ Kaynak: ArduPilot `AP_Logger/LogStructure.h` ve pymavlink `DFReader.py`.
 
 | Değer | Kural |
 |---|---|
-| Araç türü | `MSG` metninde `ArduCopter`, `ArduPlane`, `ArduRover`/`Rover` |
+| Araç türü | `MSG` metninde `ArduCopter`/`APM:Copter`, `ArduPlane`, `ArduRover`/`Rover`; yoksa `SYSID_SW_TYPE` parametresi |
 | Uçuş süresi | Arm → disarm aralıklarının toplamı (`ARM`, yoksa `EV` 10/11). Log arm durumunda biterse son zamana kadar. İlk bilgi disarm ise, 2 s'den uzun boşluk içermeyen önceki kayıt da uçuştur. Arm bilgisi yoksa "yok" |
 | Diğer sayılar | Yalnızca uçuş sırasındaki mesajlardan; arm bilgisi yoksa logun tamamından |
 | En yüksek irtifa | `POS.RelHomeAlt`; hiç yoksa `BARO.Alt`. Kaynak adı raporda yazar |
@@ -98,12 +98,12 @@ Kaynak: ArduPilot `AP_Logger/LogStructure.h` ve pymavlink `DFReader.py`.
 | Mesafe | 3B kilitli GPS noktaları arası haversine, R = 6 371 000 m. Son kabul edilen noktaya 1 m'den yakın nokta gürültü sayılıp atlanır (benim kararım) |
 | Mod değişimleri | `MODE` zamanı + ad; aynı modun yinelenen kaydı atlanır. Ad, araç türüne göre tablodan; bulunamazsa `MODE_<numara>` |
 | Hatalar | `ERR` zamanı, `Subsys`, `ECode`. ECode 0 "düzeldi" demektir, yine listelenir |
-| En düşük voltaj | `BAT.Volt`, 0'dan büyük değerler |
+| En düşük voltaj | `BAT.Volt`, eski sürümlerde `CURR.Volt` (tam sayıysa santivolt); 0'dan büyük değerler |
 | En düşük uydu | 3B kilitli `GPS.NSats` |
 
 - Çoklu sensör: ilk geçerli ölçümü veren sensörün mesajları kullanılır. Sensör alanı `I`, `Inst` veya `Instance`.
 - Alan adları sürüme göre değişebilir; adaylar tek dosyada (`field_aliases.hpp`) durur.
-- Zaman `TimeUS`'tan gelir, saniye olarak gösterilir. Logda hiç bulunmayan değer metinde `-`, JSON'da `null` olur.
+- Zaman `TimeUS`'tan, eski loglarda `TimeMS`'ten (GPS'te `T`) gelir, saniye olarak gösterilir. Logda hiç bulunmayan değer metinde `-`, JSON'da `null` olur.
 
 ## Hatalar ve çıkış kodları
 

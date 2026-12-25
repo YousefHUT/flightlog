@@ -45,6 +45,10 @@ denendi.
 Bozulma mesajın içinde başlamış olabilir. pymavlink bu mesajı kabul ediyor; bizde tek bozuk blok 29.900 km mesafe
 gösterebiliyordu. Bedeli, bozulmadan hemen önceki sağlam bir mesajı kaybetmek.
 
+**Eski sürümlerin adları.** `CURR`, `TimeMS` ve `APM:Copter` de tanınır.
+2014 loglarında voltaj tam sayı santivolttur ve GPS'in `TimeMS` alanı aracın değil GPS haftasının saatidir. İkisi de
+gerçek loglarla denenirken bulundu; yalnızca alan adını eklemek 11,7 V yerine 1172 V gösterirdi.
+
 **Genel rapor yapısı.** Sabit alanlı bir `Summary` sınıfı yerine satır listesi.
 Yeni analiz eklemek yazıcılara dokunmayı gerektirmiyor.
 
