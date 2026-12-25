@@ -1,5 +1,6 @@
 #include "core/text_encoding.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
@@ -73,6 +74,13 @@ std::string toUtf8(std::string_view text) {
         }
     }
     return converted;
+}
+
+std::size_t characterCount(std::string_view text) {
+    // byte: metnin sıradaki baytı. Devam baytları (10xxxxxx) yeni karakter başlatmaz.
+    return static_cast<std::size_t>(std::count_if(text.begin(), text.end(), [](char byte) {
+        return (static_cast<std::uint8_t>(byte) & 0xC0) != 0x80;
+    }));
 }
 
 }  // namespace flightlog

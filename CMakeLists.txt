@@ -35,6 +35,8 @@ add_library(flightlog_core STATIC
   src/dataflash/field_decoder.cpp
   src/dataflash/format_table.cpp
   src/export/csv_exporter.cpp
+  src/export/json_report_writer.cpp
+  src/export/text_report_writer.cpp
   src/export/value_formatter.cpp
 )
 target_include_directories(flightlog_core PUBLIC include PRIVATE src)
