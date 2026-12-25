@@ -13,14 +13,18 @@ namespace {
 
 // Rapor değerini okunur metne çeviren ziyaretçi.
 struct TextScalarFormatter {
+    // Bulunamayan değeri "-" yazar.
     std::string operator()(std::monostate) const { return "-"; }
+    // Ondalıklı sayıyı iki basamağa yuvarlar.
     std::string operator()(double number) const {
         // Yuvarlanmış sayı
         std::ostringstream rounded;
         rounded << std::fixed << std::setprecision(2) << number;
         return rounded.str();
     }
+    // Tam sayıyı yazar.
     std::string operator()(std::int64_t number) const { return std::to_string(number); }
+    // Metni olduğu gibi döndürür.
     std::string operator()(const std::string& text) const { return text; }
 };
 

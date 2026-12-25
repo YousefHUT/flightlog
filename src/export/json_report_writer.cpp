@@ -36,9 +36,13 @@ std::string quoteText(const std::string& text) {
 
 // Rapor değerini JSON değerine çeviren ziyaretçi.
 struct JsonScalarFormatter {
+    // Bulunamayan değeri null yazar.
     std::string operator()(std::monostate) const { return "null"; }
+    // Sonlu olmayan sayı JSON'da yazılamadığı için null olur.
     std::string operator()(double number) const { return std::isfinite(number) ? formatNumber(number) : "null"; }
+    // Tam sayıyı yazar.
     std::string operator()(std::int64_t number) const { return std::to_string(number); }
+    // Metni kaçışlayıp tırnak içinde yazar.
     std::string operator()(const std::string& text) const { return quoteText(text); }
 };
 

@@ -9,10 +9,15 @@ namespace {
 
 // Değer tipine göre doğru metin biçimini seçen ziyaretçi.
 struct ValueFormatter {
+    // İşaretli tam sayıyı yazar.
     std::string operator()(std::int64_t number) const { return std::to_string(number); }
+    // İşaretsiz tam sayıyı yazar.
     std::string operator()(std::uint64_t number) const { return std::to_string(number); }
+    // Ondalıklı sayıyı kayıpsız yazar.
     std::string operator()(double number) const { return formatNumber(number); }
+    // Metni olduğu gibi döndürür.
     std::string operator()(const std::string& text) const { return text; }
+    // Diziyi boşlukla ayırarak yazar.
     std::string operator()(const std::vector<std::int16_t>& elements) const {
         // Boşlukla birleştirilen elemanlar
         std::string joined;

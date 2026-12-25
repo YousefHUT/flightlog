@@ -38,6 +38,7 @@ public:
     // bytes: verilecek baytlar
     explicit MemoryByteSource(std::vector<std::uint8_t> bytes);
 
+    // destination'a en çok byteCount bayt kopyalar; 0 verinin bittiğini gösterir.
     std::size_t read(std::uint8_t* destination, std::size_t byteCount) override;
 
 private:
