@@ -11,11 +11,11 @@ namespace flightlog::dataflash {
 namespace {
 
 // FMT gövdesindeki alanların başlangıç konumları
-constexpr std::size_t kTypeOffset = 0;
-constexpr std::size_t kLengthOffset = 1;
-constexpr std::size_t kNameOffset = 2;
-constexpr std::size_t kTypeCodesOffset = 6;
-constexpr std::size_t kColumnsOffset = 22;
+constexpr std::size_t kTypeOffset = 0;       // Tanımlanan tipin numarası
+constexpr std::size_t kLengthOffset = 1;     // Başlık dahil mesaj uzunluğu
+constexpr std::size_t kNameOffset = 2;       // Mesaj adı
+constexpr std::size_t kTypeCodesOffset = 6;  // Alan tipleri
+constexpr std::size_t kColumnsOffset = 22;   // Virgüllü alan adları
 // FMT gövdesinin uzunluğu
 constexpr std::size_t kFormatBodyLength = 86;
 

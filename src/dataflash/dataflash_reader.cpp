@@ -16,8 +16,9 @@ using dataflash::FormatTable;
 using dataflash::kFormatTypeId;
 using dataflash::kHeaderLength;
 
-// Her mesajın başındaki iki sabit bayt
+// Her mesajın ilk sabit baytı
 constexpr std::uint8_t kFirstHeaderByte = 0xA3;
+// Her mesajın ikinci sabit baytı
 constexpr std::uint8_t kSecondHeaderByte = 0x95;
 
 // body'deki baytları entry düzenine göre mesaja çevirir.
@@ -39,6 +40,7 @@ public:
     // source: logun baytları
     explicit DataflashReader(std::unique_ptr<ByteSource> source) : cursor_(std::move(source)) {}
 
+    // Sıradaki sağlam mesajı message'a yazar; log bittiyse false döndürür.
     bool next(Message& message) override {
         while (cursor_.ensure(kHeaderLength)) {
             // Geçerli konumdaki mesajın düzeni; burada tanınan bir mesaj başlamıyorsa nullptr
@@ -52,6 +54,10 @@ public:
                 cursor_.advance(cursor_.available());
                 return false;
             }
+            if (!isFollowedByHeader(kHeaderLength + entry->bodyLength) && cursor_.data()[2] != kFormatTypeId) {
+                skipByte();
+                continue;
+            }
             if (consumeMessage(*entry, message)) {
                 return true;
             }
@@ -62,6 +68,7 @@ public:
         return false;
     }
 
+    // Okuma sayaçlarını döndürür.
     ReadStatistics statistics() const override { return statistics_; }
 
 private:
@@ -73,6 +80,18 @@ private:
             return nullptr;
         }
         return formats_.find(header[2]);
+    }
+
+    // Geçerli konumdaki messageLength baytlık mesajın hemen ardından yeni bir başlık geliyorsa ya da log
+    // bitiyorsa true döndürür. Gelmiyorsa mesajın sonu bozulmuş olabilir ve değerlerine güvenilmez.
+    // FMT bu denetime girmez: kaybı o tipin bütün mesajlarını okunmaz yapar, tutarlılığı ayrıca denetlenir.
+    bool isFollowedByHeader(std::size_t messageLength) {
+        if (!cursor_.ensure(messageLength + 2)) {
+            return true;
+        }
+        // Mesajdan sonraki iki bayt
+        const std::uint8_t* const nextBytes = cursor_.data() + messageLength;
+        return nextBytes[0] == kFirstHeaderByte && nextBytes[1] == kSecondHeaderByte;
     }
 
     // Yeniden senkronizasyonun tek adımı: bir bayt ilerler ve atlandığını sayar.

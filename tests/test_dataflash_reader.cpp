@@ -80,17 +80,34 @@ TEST_CASE("DataflashReader mesajları sırayla çözer", "[reader]") {
     CHECK_FALSE(result.statistics.truncated);
 }
 
-TEST_CASE("DataflashReader mesajlar arasındaki çöpü atlar", "[reader]") {
-    // İki mesaj arasında 5 çöp bayt olan logun sonucu
+TEST_CASE("DataflashReader çöpe dayanan mesajı da güvenmeyip atlar", "[reader]") {
+    // İki mesaj arasında 5 çöp bayt olan logun sonucu. Bozulmanın ilk mesajın içinde başlayıp
+    // başlamadığı bilinemez; bu yüzden 14 baytlık mesaj da atlanır.
     const ReadResult result = readAll(logWithModeFormat()
                                           .addMessage(kModeTypeId, modeBody(1000, 4))
                                           .addRaw({0x00, 0xA3, 0x11, 0x95, 0xFF})
                                           .addMessage(kModeTypeId, modeBody(2000, 6))
                                           .build());
 
+    REQUIRE(result.messages.size() == 2);
+    CHECK(result.messages[1].number("ModeNum") == 6.0);
+    CHECK(result.statistics.skippedBytes == 19);
+}
+
+TEST_CASE("DataflashReader ortasından veri silinmiş mesajı uydurmaz", "[reader]") {
+    // İlk MODE mesajının son 4 baytı silinmiş; gövdesi sonraki mesajın başını yutuyor
+    Bytes damagedBody = modeBody(1000, 4);
+    damagedBody.resize(damagedBody.size() - 4);
+    // Okuma sonucu
+    const ReadResult result = readAll(logWithModeFormat()
+                                          .addMessage(kModeTypeId, damagedBody)
+                                          .addMessage(kModeTypeId, modeBody(2000, 6))
+                                          .addMessage(kModeTypeId, modeBody(3000, 9))
+                                          .build());
+
     REQUIRE(result.messages.size() == 3);
-    CHECK(result.messages[2].number("ModeNum") == 6.0);
-    CHECK(result.statistics.skippedBytes == 5);
+    CHECK(result.messages[1].number("TimeUS") == 2000.0);
+    CHECK(result.messages[2].number("TimeUS") == 3000.0);
 }
 
 TEST_CASE("DataflashReader ardışık 0xA3 baytlarında gerçek başlığı kaçırmaz", "[reader]") {
