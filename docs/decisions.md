@@ -27,10 +27,23 @@ Tek bir bozuk kayıt logun geri kalanını okunmaz yapamasın.
 "GPS kilidi yoktu" ile "hiç hareket etmedi" farklı şeylerdir.
 
 **Mesafede 1 metre eşiği.** Son kabul edilen noktaya daha yakın noktalar atlanır.
-Yerde duran araçta GPS gürültüsü mesafe gibi birikmesin; yavaş hareket ise birikip sayılıyor.
+Duran araçtaki küçük GPS oynamaları mesafe gibi birikmesin; yavaş hareket ise birikip sayılıyor. GPS'in bir metreden
+büyük, yavaş kaymaları yine de mesafeye eklenir.
 
-**İlk görülen sensör.** Çift GPS veya bataryada diğerleri yok sayılır.
+**İlk çalışan sensör.** Çift GPS veya bataryada, geçerli ölçümü ilk veren kullanılır, diğerleri yok sayılır.
 İki GPS'in noktaları karışırsa mesafe her adımda aralarındaki uzaklık kadar şişer.
+
+**Yalnızca uçuş sırasındaki veri.** Özet değerleri arm ile disarm arasından alınır.
+Yerde açıkken okunan 0,03 V ya da aracı sahaya taşırken geçen yol uçuşa ait değildir.
+
+**Kayıp arm mesajı.** Logdaki ilk arm bilgisi disarm ise, ondan önceki kesintisiz kayıt uçuş sayılır.
+ArduPilot varsayılan ayarda logu arm ile açıyor ve arm mesajının kendisi loga giremiyor. İlk arm denemesi reddedilirse
+kısa bir kayıt oluşup susuyor; 2 saniyeden uzun boşluktan önceki kayıt bu yüzden uçuşa katılmıyor. Üç durum da SITL'de
+denendi.
+
+**Mesajın ardından başlık aranır.** Bir mesajın bittiği yerde `A3 95` yoksa mesaj atlanır (FMT hariç).
+Bozulma mesajın içinde başlamış olabilir. pymavlink bu mesajı kabul ediyor; bizde tek bozuk blok 29.900 km mesafe
+gösterebiliyordu. Bedeli, bozulmadan hemen önceki sağlam bir mesajı kaybetmek.
 
 **Genel rapor yapısı.** Sabit alanlı bir `Summary` sınıfı yerine satır listesi.
 Yeni analiz eklemek yazıcılara dokunmayı gerektirmiyor.

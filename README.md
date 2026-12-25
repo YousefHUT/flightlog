@@ -9,19 +9,18 @@ ArduPilot uçuş loglarını (`.bin`, DataFlash) sıfırdan çözüp uçuş öze
 ```console
 $ flightlog summary tests/data/sitl_small.bin
 Araç                  Copter
-Uçuş süresi           103.18 s
+Uçuş süresi           103.21 s
 En yüksek irtifa      30.03 m
 İrtifa kaynağı        POS
-En yüksek yer hızı    9.54 m/s
-Mesafe                204.00 m
+En yüksek yer hızı    9.53 m/s
+Mesafe                204.12 m
 En düşük voltaj       12.60 V
 En düşük uydu sayısı  10
 
 Mod değişimleri
-  4.47 s  GUIDED
-  43.98 s  GUIDED
-  94.78 s  LOITER
-  99.90 s  RTL
+  42.49 s  GUIDED
+  93.25 s  LOITER
+  98.40 s  RTL
 
 Hatalar
   yok
@@ -70,11 +69,12 @@ okunabilen kısım gösterilir, atlanan bayt sayısı uyarı olarak yazılır.
 
 ### Özetteki değerler nasıl hesaplanıyor?
 
+- **Yalnızca uçuş:** motorlar arm edilmişken kaydedilen veriler kullanılır. Logda arm bilgisi yoksa logun tamamı.
 - **Uçuş süresi:** motorların arm edilmiş olduğu süre. Havada kalınan süre değildir.
 - **İrtifa:** kalkış noktasına göre (`POS`), o yoksa barometreden (`BARO`).
 - **Hız, mesafe, uydu:** yalnızca 3B GPS kilidi varken. 1 metreden kısa hareketler GPS gürültüsü sayılır.
-- **Çift GPS veya batarya:** logda ilk görülen sensör kullanılır.
-- **`-` veya `null`:** bu bilgi logda yok demektir. Tahmin yürütülmez.
+- **Çift GPS veya batarya:** ilk geçerli ölçümü veren sensör kullanılır.
+- **`-` veya `null`:** bu değer logdan güvenle çıkarılamadı demektir. Tahmin yürütülmez.
 
 ## Mimari
 
@@ -88,7 +88,7 @@ flowchart LR
 ```
 
 Okuyucu log formatını bilir, gerisi bilmez. Bu yüzden yeni bir format yeni bir `LogReader`, yeni bir analiz yeni bir
-`Analyzer` demektir; mevcut kod değişmez. Ayrıntılar: [mimari](docs/architecture.md), [kararlar](docs/decisions.md).
+`Analyzer` demektir; mevcut sınıflar değişmez, yenisi tek yerde listeye eklenir. Ayrıntılar: [mimari](docs/architecture.md), [kararlar](docs/decisions.md).
 
 ## DataFlash formatı, kısaca
 
@@ -99,11 +99,11 @@ Okuyucu log formatını bilir, gerisi bilmez. Bu yüzden yeni bir format yeni bi
 5. Bazıları ölçeklidir: `c` 100'e, `L` (enlem/boylam) 10 milyona bölünür.
 6. Örnek: `c` tipinde `D2 04` → `0x04D2` = 1234 → 12.34. Düşük anlamlı bayt önce gelir (little-endian).
 7. Mesajların uzunluğu tipten bilindiği için sıradaki mesajın yeri hesaplanır.
-8. Beklenen yerde `A3 95` yoksa veri bozuktur: bayt bayt ilerleyip yeni başlık aranır.
+8. Beklenen yerde `A3 95` yoksa veri bozuktur: ondan önceki mesaja da güvenilmez, bayt bayt ilerleyip yeni başlık aranır.
 
 ## Doğrulama
 
-- **Altın test:** repodaki SITL logunda `GPS`, `MODE`, `BAT`, `BARO`, `POS`, `MSG` ve `PARM` mesajlarının 5.288 satırı,
+- **Altın test:** repodaki SITL logunda `GPS`, `MODE`, `BAT`, `BARO`, `POS`, `MSG` ve `PARM` mesajlarının 4.187 satırı,
   [pymavlink](https://github.com/ArduPilot/pymavlink) 2.4.50 çıktısıyla toleranssız karşılaştırılır.
 - **Bilinen rota:** test uçuşu 30 m'ye kalkıp 50 m kenarlı bir kare çizer; özet bu değerlerle denetlenir.
 - **Birim testleri:** 21 alan tipi, bozuk ve yarım loglar, rastgele veri. CI bunları GCC, Clang ve ASan + UBSan ile çalıştırır.
@@ -129,6 +129,7 @@ Küçük test logu [`tests/data/sitl_small.bin`](tests/data/sitl_small.bin) içi
 ## Sınırlar ve yol haritası
 
 flightlog şu an yalnızca DataFlash `.bin` okur. Copter, Plane ve Rover dışındaki araçlarda modlar numarayla gösterilir.
+Güncel ArduCopter (4.7) ile denendi; çok eski sürümlerin bazı alan adları farklı olabilir, o değerler `-` çıkar.
 
 - [ ] ULog (PX4) okuyucusu
 - [ ] MAVLink `.tlog` okuyucusu

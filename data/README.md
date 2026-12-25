@@ -1,6 +1,6 @@
 # Örnek veri
 
-Repoda tek bir küçük log var: [`tests/data/sitl_small.bin`](../tests/data/sitl_small.bin) (1,6 MB). ArduCopter 4.7.3
+Repoda tek bir küçük log var: [`tests/data/sitl_small.bin`](../tests/data/sitl_small.bin) (1,2 MB). ArduCopter 4.7.3
 simülatöründe uçuruldu: 30 m kalkış, 50 m kenarlı kare, LOITER, RTL. Büyük loglar repoya konmaz.
 
 ## Kendi SITL logunu üret

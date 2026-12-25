@@ -82,6 +82,7 @@ Kaynak: ArduPilot `AP_Logger/LogStructure.h` ve pymavlink `DFReader.py`.
 - Bilinmeyen tip veya başlık yoksa bir bayt ilerlenir ve bayt "atlandı" sayılır.
 - FMT uzunluğu 3'ten küçükse kayıt reddedilir. Uzunluk alan tiplerinin toplamıyla uyuşmuyorsa veya tip karakteri
   bilinmiyorsa o tipin mesajları uzunluğu kadar atlanır ve "çözülemedi" sayılır.
+- FMT dışındaki bir mesajın bittiği yerde yeni başlık ya da dosya sonu yoksa mesaj güvenilmez sayılır ve atlanır.
 - Dosya mesajın ortasında biterse okuma hatasız durur, `truncated` işaretlenir. Sonda başlığa yetmeyen 1-2 bayt kalırsa
   bunlar "atlandı" sayılır.
 
@@ -90,16 +91,17 @@ Kaynak: ArduPilot `AP_Logger/LogStructure.h` ve pymavlink `DFReader.py`.
 | Değer | Kural |
 |---|---|
 | Araç türü | `MSG` metninde `ArduCopter`, `ArduPlane`, `ArduRover`/`Rover` |
-| Uçuş süresi | `ARM.ArmState` 1 → 0 aralıklarının toplamı. Log arm durumunda biterse son zamana kadar. `ARM` yoksa "yok" |
+| Uçuş süresi | Arm → disarm aralıklarının toplamı (`ARM`, yoksa `EV` 10/11). Log arm durumunda biterse son zamana kadar. İlk bilgi disarm ise, 2 s'den uzun boşluk içermeyen önceki kayıt da uçuştur. Arm bilgisi yoksa "yok" |
+| Diğer sayılar | Yalnızca uçuş sırasındaki mesajlardan; arm bilgisi yoksa logun tamamından |
 | En yüksek irtifa | `POS.RelHomeAlt`; hiç yoksa `BARO.Alt`. Kaynak adı raporda yazar |
 | En yüksek yer hızı | 3B kilitli (`Status` ≥ 3) `GPS.Spd` |
 | Mesafe | 3B kilitli GPS noktaları arası haversine, R = 6 371 000 m. Son kabul edilen noktaya 1 m'den yakın nokta gürültü sayılıp atlanır (benim kararım) |
-| Mod değişimleri | `MODE` zamanı + ad. Ad, araç türüne göre tablodan; bulunamazsa `MODE_<numara>` |
+| Mod değişimleri | `MODE` zamanı + ad; aynı modun yinelenen kaydı atlanır. Ad, araç türüne göre tablodan; bulunamazsa `MODE_<numara>` |
 | Hatalar | `ERR` zamanı, `Subsys`, `ECode`. ECode 0 "düzeldi" demektir, yine listelenir |
 | En düşük voltaj | `BAT.Volt`, 0'dan büyük değerler |
 | En düşük uydu | 3B kilitli `GPS.NSats` |
 
-- Çoklu sensör: logda ilk görülen sensörün mesajları kullanılır. Sensör alanı `I`, `Inst` veya `Instance`.
+- Çoklu sensör: ilk geçerli ölçümü veren sensörün mesajları kullanılır. Sensör alanı `I`, `Inst` veya `Instance`.
 - Alan adları sürüme göre değişebilir; adaylar tek dosyada (`field_aliases.hpp`) durur.
 - Zaman `TimeUS`'tan gelir, saniye olarak gösterilir. Logda hiç bulunmayan değer metinde `-`, JSON'da `null` olur.
 

@@ -32,10 +32,16 @@ Tek fikir: **okuyucu formatı bilir, gerisi bilmez.** Analizler ve dışa aktar�
 | Arayüz ayrımı | `CsvExporter` yalnızca `MessageConsumer`'dır, özet bilmez |
 | Bağımlılığı ters çevirme | Komutlar okuyucuyu dışarıdan verilen bir fabrika fonksiyonuyla alır |
 
+## Uçuş ve yer ayrımı
+
+`FlightPhaseTracker` arm ve disarm kayıtlarından uçuşun ne zaman sürdüğünü bulur. `FlightOnlyAnalyzer` başka bir analizi
+sarıp ona yalnızca uçuş sırasındaki mesajları verir; içteki analiz bundan habersizdir.
+
 ## Yeni bir analiz eklemek
 
 1. `src/analysis/` içinde `Analyzer`'dan türeyen bir sınıf yaz: `onMessage` veriyi toplar, `contribute` rapora ekler.
-2. `src/analysis/default_analyzers.cpp` listesine ve `CMakeLists.txt`'e ekle.
+2. `src/analysis/default_analyzers.cpp` listesine ve `CMakeLists.txt`'e ekle. Yalnızca uçuşa bakacaksa `makeFlightOnly`
+   ile sar.
 3. Alan adı sürüme göre değişiyorsa `field_aliases.hpp`'ye yaz.
 
 ## Yeni bir log formatı eklemek
