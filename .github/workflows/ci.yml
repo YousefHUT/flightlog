@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# İş akışı yalnızca kodu okur
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            compiler: g++
+            sanitize: "OFF"
+          - name: clang
+            compiler: clang++
+            sanitize: "OFF"
+          - name: sanitizers
+            compiler: g++
+            sanitize: "ON"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ninja kur
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Yapılandır
+        run: cmake -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DFLIGHTLOG_SANITIZE=${{ matrix.sanitize }}
+      - name: Derle
+        run: cmake --build build
+      - name: Test et
+        run: ctest --test-dir build --output-on-failure -j 4

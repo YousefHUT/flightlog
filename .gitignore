@@ -1,0 +1,17 @@
+# Derleme çıktıları
+build*/
+
+# Python önbelleği ve sanal ortamlar
+__pycache__/
+.venv/
+
+# Araçların yerel çalışma dosyaları
+.superpowers/
+.codebase-memory/
+.cache/
+compile_commands.json
+
+# Büyük uçuş logları repoya girmez; test logu tek istisnadır
+*.bin
+*.BIN
+!tests/data/sitl_small.bin
