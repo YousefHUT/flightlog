@@ -27,6 +27,8 @@ endfunction()
 # Çözücü, analiz ve dışa aktarma kodunun tamamı: hem araç hem testler kullanır
 add_library(flightlog_core STATIC
   src/core/message.cpp
+  src/core/text_encoding.cpp
+  src/dataflash/field_decoder.cpp
 )
 target_include_directories(flightlog_core PUBLIC include PRIVATE src)
 flightlog_enable_warnings(flightlog_core)

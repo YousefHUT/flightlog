@@ -12,7 +12,9 @@ list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
 add_executable(flightlog_tests
+  test_field_decoder.cpp
   test_message.cpp
+  test_text_encoding.cpp
 )
 # Testler iç başlıklara da erişir
 target_include_directories(flightlog_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR})
