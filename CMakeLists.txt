@@ -30,6 +30,7 @@ add_library(flightlog_core STATIC
   src/core/byte_source.cpp
   src/core/message.cpp
   src/core/text_encoding.cpp
+  src/dataflash/dataflash_reader.cpp
   src/dataflash/field_decoder.cpp
   src/dataflash/format_table.cpp
 )
