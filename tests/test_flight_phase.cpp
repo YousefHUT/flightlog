@@ -132,3 +132,12 @@ TEST_CASE("Çalışmayan ilk sensör sağlam ikinciyi gizlemez", "[flight_phase]
                                             makeMessage("BAT", 1, {{"Inst", std::uint64_t{1}}, {"Volt", 15.5}})}),
                   "min_battery_v") == ReportScalar{15.5});
 }
+
+TEST_CASE("Eski GPS mesajındaki GPS saati log saatiyle karıştırılmaz", "[flight_phase]") {
+    // TimeMS GPS haftasının saati (8697 s), T ise aracın saatidir (20 s)
+    const Message gps(std::make_shared<const MessageSchema>(MessageSchema{"GPS", {"Status", "TimeMS", "Week", "T"}}),
+                      {std::uint64_t{3}, std::uint64_t{8697800}, std::uint64_t{1792}, std::uint64_t{20000}});
+
+    // Log arm durumunda biter; GPS saati kullanılsaydı süre binlerce saniye çıkardı
+    CHECK(flightTime({makeArm(10, 1), gps}) == ReportScalar{10.0});
+}

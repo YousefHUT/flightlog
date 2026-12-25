@@ -6,6 +6,8 @@ namespace {
 
 // Bir saniyedeki mikrosaniye sayısı
 constexpr double kMicrosecondsPerSecond = 1e6;
+// Bir saniyedeki milisaniye sayısı
+constexpr double kMillisecondsPerSecond = 1e3;
 
 }  // namespace
 
@@ -27,7 +29,14 @@ std::optional<double> number(const Message& message, const Aliases& aliases) {
 std::optional<double> seconds(const Message& message) {
     // Mikrosaniye olarak zaman
     const std::optional<double> microseconds = number(message, kTime);
-    return microseconds.has_value() ? std::optional<double>(*microseconds / kMicrosecondsPerSecond) : std::nullopt;
+    if (microseconds.has_value()) {
+        return *microseconds / kMicrosecondsPerSecond;
+    }
+    // Eski GPS mesajlarında (GPS, GPS2) TimeMS, GPS haftasının saatidir; aracın saati T alanındadır
+    const bool isGps = message.name().compare(0, 3, "GPS") == 0;
+    // Milisaniye olarak zaman
+    const std::optional<double> milliseconds = number(message, isGps ? kGpsBoardTime : kTimeMilliseconds);
+    return milliseconds.has_value() ? std::optional<double>(*milliseconds / kMillisecondsPerSecond) : std::nullopt;
 }
 
 }  // namespace flightlog::fields

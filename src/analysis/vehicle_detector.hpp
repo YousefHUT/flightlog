@@ -13,7 +13,7 @@ enum class VehicleType {
     Rover,    // Kara aracı ve tekne
 };
 
-// Açılış metnini ("ArduCopter V4.7.3") izleyerek araç türünü öğrenir.
+// Açılış metnini ("ArduCopter V4.7.3") ya da yazılım türü parametresini izleyerek araç türünü öğrenir.
 class VehicleDetector {
 public:
     // Mesajı inceler; ilk bulunan tür kalıcıdır.
@@ -23,6 +23,12 @@ public:
     VehicleType vehicleType() const;
 
 private:
+    // MSG mesajındaki açılış metnine bakar; tanınmıyorsa Unknown döndürür.
+    static VehicleType fromBanner(const Message& message);
+
+    // PARM mesajındaki SYSID_SW_TYPE değerine bakar; tanınmıyorsa Unknown döndürür.
+    static VehicleType fromParameter(const Message& message);
+
     VehicleType vehicleType_ = VehicleType::Unknown;  // Bulunan tür
 };
 

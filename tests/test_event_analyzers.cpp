@@ -108,3 +108,30 @@ TEST_CASE("Hata yoksa tablo boş ama vardır", "[analysis][error]") {
     REQUIRE(report.tables.size() == 1);
     CHECK(report.tables[0].rows.empty());
 }
+
+TEST_CASE("Eski ArduCopter açılış metni tanınır", "[analysis][vehicle]") {
+    CHECK(valueOf(analyze<VehicleAnalyzer>({makeText("APM:Copter V3.5.5 (27229c83)")}), "vehicle") ==
+          ReportScalar{std::string("Copter")});
+}
+
+TEST_CASE("Açılış metni yoksa araç türü SYSID_SW_TYPE parametresinden bulunur", "[analysis][vehicle]") {
+    // value değerli SYSID_SW_TYPE parametresinden bulunan aracı döndürür
+    const auto vehicleOf = [](double value) {
+        return valueOf(analyze<VehicleAnalyzer>({makeMessage(
+                           "PARM", 1, {{"Name", std::string("SYSID_SW_TYPE")}, {"Value", value}})}),
+                       "vehicle");
+    };
+
+    CHECK(vehicleOf(0) == ReportScalar{std::string("Plane")});
+    CHECK(vehicleOf(10) == ReportScalar{std::string("Copter")});
+    CHECK(vehicleOf(20) == ReportScalar{std::string("Rover")});
+    CHECK(vehicleOf(40) == kMissing);
+}
+
+TEST_CASE("Eski logların milisaniye zamanı saniyeye çevrilir", "[analysis][mode]") {
+    // Mikrosaniye alanı olmayan eski MODE mesajı
+    const Message message(std::make_shared<const MessageSchema>(MessageSchema{"MODE", {"TimeMS", "Mode", "ModeNum"}}),
+                          {std::uint64_t{3369222}, std::uint64_t{8}, std::uint64_t{8}});
+
+    CHECK(cellOf(analyze<ModeAnalyzer>({message}).tables[0], 0, 0) == ReportScalar{3369.222});
+}

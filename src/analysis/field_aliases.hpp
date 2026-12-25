@@ -13,6 +13,8 @@ namespace flightlog::fields {
 using Aliases = std::array<std::string_view, 3>;
 
 inline constexpr Aliases kTime{"TimeUS"};                           // Açılıştan beri geçen süre (mikrosaniye)
+inline constexpr Aliases kTimeMilliseconds{"TimeMS"};               // Aynı süre, 2014 ve öncesinde (milisaniye)
+inline constexpr Aliases kGpsBoardTime{"T"};                        // Eski GPS mesajında aracın saati (milisaniye)
 inline constexpr Aliases kInstance{"I", "Inst", "Instance"};        // Sensör numarası
 inline constexpr Aliases kArmState{"ArmState"};                     // 1 arm, 0 disarm
 inline constexpr Aliases kEventId{"Id"};                            // EV olayının numarası
@@ -31,7 +33,7 @@ inline constexpr Aliases kErrorCode{"ECode"};                       // Hata kodu
 // message içinde aliases'tan ilk bulunan alanı sayı olarak döndürür; hiçbiri yoksa boştur.
 std::optional<double> number(const Message& message, const Aliases& aliases);
 
-// Mesajın zamanını saniye olarak döndürür; zaman alanı yoksa boştur.
+// Mesajın araç açılışından beri geçen zamanını saniye olarak döndürür; zaman alanı yoksa boştur.
 std::optional<double> seconds(const Message& message);
 
 }  // namespace flightlog::fields

@@ -161,3 +161,10 @@ TEST_CASE("GPS kilidi hiç olmayan logda GPS değerleri sıfır değil, yoktur",
     CHECK(valueOf(analyze<DistanceAnalyzer>(messages), "distance_m") == kMissing);
     CHECK(valueOf(analyze<SatelliteAnalyzer>(messages), "min_satellites") == kMissing);
 }
+
+TEST_CASE("Eski CURR mesajındaki voltaj okunur", "[analysis]") {
+    // Copter 3.5 voltajı volt olarak, daha eskiler tam sayı santivolt olarak yazar
+    CHECK(numberOf(analyze<BatteryAnalyzer>({makeMessage("CURR", 1, {{"Volt", 12.29}})}), "min_battery_v") == 12.29);
+    CHECK(numberOf(analyze<BatteryAnalyzer>({makeMessage("CURR", 1, {{"Volt", std::int64_t{1172}}})}),
+                   "min_battery_v") == 11.72);
+}
