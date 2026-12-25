@@ -117,8 +117,8 @@ ctest --test-dir build --output-on-failure
 
 ## Performans
 
-10,2 MB'lık, 255 bin mesajlık bir SITL logunda `summary` 0,05 saniye sürdü (AMD Ryzen 7 7735HS, Release derlemesi, 20
-çalıştırmanın ortancası). Aynı logu pymavlink ile yalnızca okumak 1,06 saniye sürdü. Log tek geçişte okunur; bellek
+10,2 MB'lık, 255 bin mesajlık bir SITL logunda `summary` 0,09 saniye sürdü (AMD Ryzen 7 7735HS, Release derlemesi, 20
+çalıştırmanın ortancası). Aynı logu pymavlink ile yalnızca okumak yaklaşık 1,1 saniye sürdü. Log tek geçişte okunur; bellek
 kullanımı log boyutuyla büyümez.
 
 ## Örnek veri
