@@ -80,6 +80,24 @@ class PlotTest(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.image_path.exists())
 
+    def test_only_png_output_is_accepted(self):
+        """PNG olmayan çıktı adı açık bir hatadır; log dosyasının üzerine de yazılmaz."""
+        for name in ("ucus.xyz", "ucus.bin", "ucus"):
+            result = run_plot(SITL_LOG, self.directory / name)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(".png", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_unexpected_gps_fields_are_treated_as_missing(self):
+        """Beklenen alanları olmayan GPS mesajı betiği durdurmaz."""
+        # Yalnızca Status alanı olan GPS tipi ve bir mesajı
+        format_message = b"\xa3\x95\x80" + struct.pack("<BB4s16s64s", 151, 4, b"GPS", b"B", b"Status")
+        log_path = self.directory / "odd_gps.bin"
+        log_path.write_bytes(format_message + b"\xa3\x95\x97\x03" + make_mode_only_log())
+        result = run_plot(log_path, self.image_path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Rota: veri yok", result.stdout)
+
 
 if __name__ == "__main__":
     if importlib.util.find_spec("matplotlib") is None:

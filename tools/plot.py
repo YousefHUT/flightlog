@@ -2,6 +2,7 @@
 """Bir uçuş logundan irtifa, yer hızı, batarya ve rota grafiklerini tek PNG olarak çizer.
 
 Veriyi flightlog'un summary ve export komutlarından alır; logu kendisi çözmez.
+Özetten farklı olarak yerde geçen süreyi de gösterir.
 """
 
 import argparse
@@ -46,23 +47,36 @@ def run_flightlog(program, *arguments):
 
 def read_summary(program, log_path):
     """Uçuş özetini sözlük olarak döndürür; log okunamıyorsa FlightlogError fırlatır."""
+    # summary komutunun sonucu
     result = run_flightlog(program, "summary", log_path, "--json")
     if result.returncode != 0:
         raise FlightlogError(result.stderr.strip())
     return json.loads(result.stdout)
 
 
-def read_messages(program, log_path, message_name):
-    """İlk sensörün message_name mesajlarını sözlük listesi olarak döndürür; logda yoksa boş liste verir."""
+def read_messages(program, log_path, message_name, required_columns):
+    """message_name mesajlarını sözlük listesi olarak döndürür.
+
+    Mesaj logda yoksa ya da required_columns alanlarından biri eksikse liste boştur.
+    """
+    # export komutunun sonucu
     result = run_flightlog(program, "export", log_path, message_name)
     if result.returncode != 0:
         # Özet okunabildiğine göre log sağlam; hiç çıktı yoksa bu mesaj tipi logda yoktur
         if not result.stdout:
             return []
         raise FlightlogError(result.stderr.strip())
+    # CSV'nin satırları; her satır alan adı → metin sözlüğüdür
     rows = list(csv.DictReader(io.StringIO(result.stdout)))
+    if any(column not in rows[0] for column in required_columns):
+        return []
+    return rows
+
+
+def keep_first_sensor(rows):
+    """Çift sensörlü logda yalnızca ilk satırdaki sensörün satırlarını bırakır."""
     # Sensör numarasının sütunu; tek sensörlü tiplerde yoktur
-    instance_column = next((name for name in ("I", "Inst", "Instance") if name in rows[0]), None)
+    instance_column = next((name for name in ("I", "Inst", "Instance") if rows and name in rows[0]), None)
     if instance_column is None:
         return rows
     return [row for row in rows if row[instance_column] == rows[0][instance_column]]
@@ -70,7 +84,8 @@ def read_messages(program, log_path, message_name):
 
 def time_series(rows, column):
     """Satırlardan (saniye listesi, değer listesi) çıkarır; sayı olmayan değerleri atlar."""
-    points = [(int(row["TimeUS"]) / 1e6, float(row[column])) for row in rows if column in row]
+    # (saniye, değer) çiftleri
+    points = [(int(row["TimeUS"]) / 1e6, float(row[column])) for row in rows]
     points = [(seconds, value) for seconds, value in points if math.isfinite(value)]
     return [seconds for seconds, _ in points], [value for _, value in points]
 
@@ -83,6 +98,7 @@ def route_meters(gps_rows):
     start_latitude, start_longitude = float(gps_rows[0]["Lat"]), float(gps_rows[0]["Lng"])
     # Bir derece boylam kutuplara yaklaştıkça kısalır
     east_scale = METERS_PER_DEGREE * math.cos(math.radians(start_latitude))
+    # Noktaların başlangıca göre doğuya ve kuzeye uzaklıkları
     east = [(float(row["Lng"]) - start_longitude) * east_scale for row in gps_rows]
     north = [(float(row["Lat"]) - start_latitude) * METERS_PER_DEGREE for row in gps_rows]
     return east, north
@@ -119,6 +135,7 @@ def mark_point(axes, x, y, label, offset):
 
 def draw_series(axes, panel_name, series, unit, extreme):
     """Zaman grafiği çizer; extreme (max veya min) ile seçilen noktayı değeriyle işaretler."""
+    # Grafiğin yatay ve düşey değerleri
     seconds, values = series
     if not values:
         show_missing(axes, panel_name)
@@ -128,6 +145,7 @@ def draw_series(axes, panel_name, series, unit, extreme):
     index = values.index(extreme(values))
     # Yazı, grafiğin sağ yarısındaki noktada sola açılır; böylece taşmaz
     in_right_half = seconds[index] > (seconds[0] + seconds[-1]) / 2
+    # İşaretlenen noktanın adı
     name = "en yüksek" if extreme is max else "en düşük"
     mark_point(
         axes, seconds[index], values[index], f"{name} {values[index]:.1f} {unit}",
@@ -138,14 +156,17 @@ def draw_series(axes, panel_name, series, unit, extreme):
 
 def widen_voltage_axis(axes):
     """Voltaj eksenini en az MINIMUM_VOLTAGE_SPAN kadar geniş tutar."""
+    # Eksenin şu anki sınırları
     lower, upper = axes.get_ylim()
     if upper - lower < MINIMUM_VOLTAGE_SPAN:
+        # Eksenin ortası; genişletme bunun iki yanına eşit yapılır
         middle = (lower + upper) / 2
         axes.set_ylim(middle - MINIMUM_VOLTAGE_SPAN / 2, middle + MINIMUM_VOLTAGE_SPAN / 2)
 
 
 def draw_route(axes, gps_rows):
     """Kuşbakışı rotayı, eksenleri eşit ölçekli olarak çizer."""
+    # Rotanın metre cinsinden noktaları
     east, north = route_meters(gps_rows)
     if not east:
         show_missing(axes, "Rota")
@@ -158,16 +179,28 @@ def draw_route(axes, gps_rows):
 
 def draw_flight(program, log_path, output_path):
     """Dört paneli çizer ve output_path'e kaydeder."""
+    # Uçuş özeti; logun okunabildiğini de doğrular
     summary = read_summary(program, log_path)
     # İrtifanın alındığı mesaj ve alan, özetin seçtiği kaynakla aynıdır
     altitude_source = summary["altitude_source"]
     altitude_column = {"POS": "RelHomeAlt", "BARO": "Alt"}.get(altitude_source)
-    altitude_rows = read_messages(program, log_path, altitude_source) if altitude_source else []
-    gps_rows = [
-        row for row in read_messages(program, log_path, "GPS") if int(row["Status"]) >= MINIMUM_FIX_STATUS
-    ]
-    battery_rows = [row for row in read_messages(program, log_path, "BAT") if float(row["Volt"]) > 0]
+    # İrtifa mesajları
+    altitude_rows = []
+    if altitude_source:
+        altitude_rows = keep_first_sensor(
+            read_messages(program, log_path, altitude_source, ["TimeUS", altitude_column])
+        )
+    # 3B kilitli GPS mesajları. Süzme, sensör seçiminden önce gelir: çalışmayan GPS seçilmesin
+    gps_rows = keep_first_sensor([
+        row for row in read_messages(program, log_path, "GPS", ["TimeUS", "Status", "Lat", "Lng", "Spd"])
+        if int(row["Status"]) >= MINIMUM_FIX_STATUS
+    ])
+    # Sıfırdan büyük voltaj ölçümleri
+    battery_rows = keep_first_sensor([
+        row for row in read_messages(program, log_path, "BAT", ["TimeUS", "Volt"]) if float(row["Volt"]) > 0
+    ])
 
+    # Görüntünün tamamı ve 2x2 panelleri
     figure, panels = plt.subplots(2, 2, figsize=(12, 8), facecolor=SURFACE_COLOR, layout="constrained")
     (altitude_axes, speed_axes), (battery_axes, route_axes) = panels
     style_axes(altitude_axes, "İrtifa (kalkış noktasına göre)", "süre (s)", "m")
@@ -186,11 +219,15 @@ def draw_flight(program, log_path, output_path):
 
 def main():
     """Komut satırını yorumlar; hatayı tek satırda bildirip 1 ile çıkar."""
+    # Komut satırı tanımı
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("log", help="çizilecek .bin dosyası")
     parser.add_argument("--flightlog", default="build/flightlog", help="flightlog programı (varsayılan build/flightlog)")
     parser.add_argument("-o", "--output", type=Path, default=Path("ucus.png"), help="PNG dosyası (varsayılan ucus.png)")
+    # Yorumlanan argümanlar
     arguments = parser.parse_args()
+    if arguments.output.suffix.lower() != ".png":
+        sys.exit(f"çıktı adı .png ile bitmeli: {arguments.output}")
     try:
         draw_flight(arguments.flightlog, arguments.log, arguments.output)
     except (FlightlogError, OSError) as error:

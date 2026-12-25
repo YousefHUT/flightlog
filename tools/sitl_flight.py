@@ -35,6 +35,7 @@ class SitlFlight:
     """Çalışan simülatöre bağlanıp aracı adım adım uçurur."""
 
     def __init__(self, connection_address):
+        """connection_address'teki simülatöre bağlanır ve ilk mesajını bekler."""
         # Simülatörle MAVLink bağlantısı
         self.link = mavutil.mavlink_connection(connection_address, source_system=255, retries=60)
         if self.link.wait_heartbeat(timeout=STEP_TIMEOUT_S) is None:
@@ -88,8 +89,18 @@ class SitlFlight:
         channels[2] = 1500
         self.link.mav.rc_channels_override_send(self.link.target_system, self.link.target_component, *channels)
 
+    def wait_ready_to_arm(self):
+        """Ön kontrollerin geçmesini bekler; gerçek uçuştaki gibi ilk arm denemesi başarılı olur."""
+        # SYS_STATUS mesajında ön kontrollerin geçtiğini gösteren bit
+        ready_flag = mavutil.mavlink.MAV_SYS_STATUS_PREARM_CHECK
+        self.wait_until(
+            "arm öncesi kontroller",
+            lambda message: message.get_type() == "SYS_STATUS"
+            and bool(message.onboard_control_sensors_health & ready_flag),
+        )
+
     def arm(self):
-        """Ön kontroller geçene kadar arm etmeyi dener."""
+        """Arm eder; ilk istek kaybolursa yineler."""
         self.wait_until("arm", self._is_armed, lambda: self._send_command(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 1))
 
     def take_off(self):
@@ -120,6 +131,7 @@ class SitlFlight:
         start_times = []
 
         def elapsed(message):
+            """İlk konum mesajından beri istenen süre geçtiyse True döndürür."""
             if message.get_type() != "LOCAL_POSITION_NED":
                 return False
             start_times.append(message.time_boot_ms)
@@ -155,6 +167,7 @@ def fly(flight, parameters):
     for name, value in parameters:
         flight.set_parameter(name, value)
     flight.set_mode("GUIDED")
+    flight.wait_ready_to_arm()
     flight.arm()
     flight.take_off()
     for north_m, east_m in SQUARE_CORNERS_M:
@@ -180,6 +193,7 @@ def anonymize(log_bytes):
         # Kimliğin logda başladığı konum; bulunamazsa -1
         position = log_bytes.find(identity_tail)
         while position > 0:
+            # Kimliğin logda bittiği konum
             end = position + len(identity_tail)
             log_bytes = log_bytes[: position - 1] + b"0" * (end - position + 1) + log_bytes[end:]
             position = log_bytes.find(identity_tail)
@@ -196,6 +210,7 @@ def parse_parameter(text):
 
 def parse_arguments():
     """Komut satırı argümanlarını yorumlar."""
+    # Komut satırı tanımı
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sitl", type=Path, required=True, help="arducopter SITL programı")
     parser.add_argument("--defaults", type=Path, required=True, help="aynı sürümün copter.parm dosyası")
@@ -210,6 +225,7 @@ def parse_arguments():
 
 def main():
     """Simülatörü geçici klasörde çalıştırır, uçurur ve logu kopyalar."""
+    # Yorumlanan argümanlar
     arguments = parse_arguments()
     with tempfile.TemporaryDirectory(prefix="flightlog_sitl_") as working_directory:
         # Simülatörün çıktısı; hata olursa gösterilir

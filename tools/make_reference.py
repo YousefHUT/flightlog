@@ -23,9 +23,11 @@ def format_cell(value):
 
 def main():
     """Her referans tipi için bir CSV yazar."""
+    # Komut satırı tanımı
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("log", type=Path, help="çözülecek .bin dosyası")
     parser.add_argument("output_directory", type=Path, help="CSV'lerin yazılacağı klasör")
+    # Yorumlanan argümanlar
     arguments = parser.parse_args()
     arguments.output_directory.mkdir(parents=True, exist_ok=True)
 
@@ -34,6 +36,7 @@ def main():
     # pymavlink'in log okuyucusu
     reader = DFReader.DFReader_binary(str(arguments.log))
     while (message := reader.recv_match(type=REFERENCE_TYPES)) is not None:
+        # Bu tipin şimdiye kadarki satırları
         rows = rows_by_type[message.get_type()]
         # Mesajın alan adları
         field_names = message.get_fieldnames()
