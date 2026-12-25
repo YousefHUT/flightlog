@@ -30,12 +30,17 @@ add_library(flightlog_core STATIC
   src/analysis/battery_analyzer.cpp
   src/analysis/distance_analyzer.cpp
   src/analysis/duration_analyzer.cpp
+  src/analysis/error_analyzer.cpp
   src/analysis/field_aliases.cpp
   src/analysis/geo.cpp
   src/analysis/gps_fix_filter.cpp
+  src/analysis/mode_analyzer.cpp
+  src/analysis/mode_names.cpp
   src/analysis/primary_instance_filter.cpp
   src/analysis/satellite_analyzer.cpp
   src/analysis/speed_analyzer.cpp
+  src/analysis/vehicle_analyzer.cpp
+  src/analysis/vehicle_detector.cpp
   src/core/byte_cursor.cpp
   src/core/byte_source.cpp
   src/core/message.cpp

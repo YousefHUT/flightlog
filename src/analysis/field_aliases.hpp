@@ -23,6 +23,9 @@ inline constexpr Aliases kSatelliteCount{"NSats"};                  // Görülen
 inline constexpr Aliases kLatitude{"Lat"};                          // Enlem (derece)
 inline constexpr Aliases kLongitude{"Lng"};                         // Boylam (derece)
 inline constexpr Aliases kVoltage{"Volt"};                          // Batarya voltajı (V)
+inline constexpr Aliases kModeNumber{"ModeNum", "Mode"};            // Uçuş modunun numarası
+inline constexpr Aliases kErrorSubsystem{"Subsys"};                 // Hatayı veren alt sistem
+inline constexpr Aliases kErrorCode{"ECode"};                       // Hata kodu; 0 düzeldi
 
 // message içinde aliases'tan ilk bulunan alanı sayı olarak döndürür; hiçbiri yoksa boştur.
 std::optional<double> number(const Message& message, const Aliases& aliases);
