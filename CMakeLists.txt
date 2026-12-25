@@ -29,6 +29,7 @@ add_library(flightlog_core STATIC
   src/core/byte_cursor.cpp
   src/core/byte_source.cpp
   src/core/message.cpp
+  src/core/message_catalog.cpp
   src/core/text_encoding.cpp
   src/dataflash/dataflash_reader.cpp
   src/dataflash/field_decoder.cpp
@@ -36,6 +37,27 @@ add_library(flightlog_core STATIC
 )
 target_include_directories(flightlog_core PUBLIC include PRIVATE src)
 flightlog_enable_warnings(flightlog_core)
+
+# Alt komutlar: testler de aynı kodu süreç başlatmadan çalıştırır
+add_library(flightlog_commands STATIC
+  src/cli/application.cpp
+  src/cli/command_line.cpp
+  src/cli/info_command.cpp
+  src/cli/log_session.cpp
+)
+target_include_directories(flightlog_commands PUBLIC src)
+target_link_libraries(flightlog_commands PUBLIC flightlog_core)
+target_compile_definitions(flightlog_commands PRIVATE FLIGHTLOG_VERSION="${PROJECT_VERSION}")
+flightlog_enable_warnings(flightlog_commands)
+
+# Komut satırı aracı
+add_executable(flightlog_cli src/cli/main.cpp)
+set_target_properties(flightlog_cli PROPERTIES OUTPUT_NAME flightlog)
+target_link_libraries(flightlog_cli PRIVATE flightlog_commands)
+flightlog_enable_warnings(flightlog_cli)
+
+include(GNUInstallDirs)
+install(TARGETS flightlog_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(FLIGHTLOG_BUILD_TESTS)
   enable_testing()

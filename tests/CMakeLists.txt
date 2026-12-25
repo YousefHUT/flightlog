@@ -16,11 +16,12 @@ add_executable(flightlog_tests
   test_dataflash_reader.cpp
   test_field_decoder.cpp
   test_format_table.cpp
+  test_info_command.cpp
   test_message.cpp
   test_text_encoding.cpp
 )
 # Testler iç başlıklara da erişir
 target_include_directories(flightlog_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(flightlog_tests PRIVATE flightlog_core Catch2::Catch2WithMain)
+target_link_libraries(flightlog_tests PRIVATE flightlog_commands Catch2::Catch2WithMain)
 flightlog_enable_warnings(flightlog_tests)
 catch_discover_tests(flightlog_tests)
